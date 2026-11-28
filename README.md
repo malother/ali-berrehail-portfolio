@@ -34,16 +34,19 @@ python3 -m http.server 4173
 
 or `npx serve .`
 
-## Before going live
+## Live site
+
+https://malother.github.io/ali-berrehail-portfolio/
+
+## Still to configure
 
 1. **Contact form (Web3Forms, free).**
    Go to https://web3forms.com, enter `a.ecommerce@outlook.fr`, and you receive an access key by email.
    In `index.html`, replace `YOUR_WEB3FORMS_ACCESS_KEY` with that key.
    Until then, the form validates input and offers to send the message by email instead (no fake success).
    Submissions are delivered to the email used to create the key.
-2. **Site URL.** Replace every `https://example.com/` (in `index.html`, `robots.txt`, `sitemap.xml`)
-   with the final address, e.g. `https://blaitechbond.github.io/ali-berrehail-portfolio/` or a custom domain.
-   Open Graph previews need this absolute URL.
+2. **Site URL.** The site is set to `https://malother.github.io/ali-berrehail-portfolio/`.
+   If you move it to a custom domain, replace that address in `index.html`, `robots.txt` and `sitemap.xml`.
 3. **Social preview.** `assets/img/og-image.png` is only used by social networks when the link is shared; it is not shown on the page.
 
 ## Deploy
