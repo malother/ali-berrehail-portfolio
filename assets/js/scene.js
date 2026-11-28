@@ -16,6 +16,8 @@ function hasWebGL() {
   } catch (e) { return false; }
 }
 
+let running = true;
+
 async function init() {
   if (!canvas || !hasWebGL()) return; // CSS fallback background stays visible
   const THREE = await import("../vendor/three.module.min.js");
@@ -24,8 +26,13 @@ async function init() {
   const lowPower = isSmall() || (navigator.hardwareConcurrency || 8) <= 4;
 
   /* ---------- Renderer, scene, camera ---------- */
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower, alpha: false, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1.25 : 1.6));
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower, alpha: false, powerPreference: lowPower ? "low-power" : "high-performance", precision: lowPower ? "mediump" : "highp" });
+  } catch (e) { return; } // keep the CSS fallback
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.6));
+  // If the phone's GPU drops the context, hide the canvas and show the CSS background again.
+  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); running = false; root.classList.remove("scene-ready"); }, false);
   renderer.setClearColor(0x050a16, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -239,7 +246,6 @@ async function init() {
   allCols.forEach((c, i) => { c.userData.baseY = c.position.y; c.userData.delay = c.userData.z ? (50 - c.userData.z) * 16 : 500 + i * 30; });
 
   const camPos = new THREE.Vector3(), lookAt = new THREE.Vector3();
-  let running = true;
   document.addEventListener("visibilitychange", () => {
     running = !document.hidden;
     if (running && !reduceMotion) requestAnimationFrame(loop);

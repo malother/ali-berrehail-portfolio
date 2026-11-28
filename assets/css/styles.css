@@ -331,7 +331,6 @@ main, .site-footer { position: relative; z-index: 1; }
   opacity: calc(.15 + var(--p, 0) * .85);
   transform: perspective(1200px) translate3d(0, calc((1 - var(--p, 0)) * 70px), calc((1 - var(--p, 0)) * -120px)) rotateX(calc((1 - var(--p, 0)) * 22deg));
   transform-origin: 50% 100%;
-  will-change: transform, opacity;
 }
 .js .tilt { transform-style: preserve-3d; }
 
@@ -383,6 +382,19 @@ main, .site-footer { position: relative; z-index: 1; }
 }
 @media (max-width: 599px) {
   .hero::before { background: linear-gradient(180deg, rgba(5,10,22,.25), rgba(5,10,22,.65) 55%, rgba(5,10,22,.5)); }
+}
+
+/* Phones and tablets: keep it light for mobile GPUs.
+   No blur layers, and a simple fade instead of per-card 3D. */
+@media (max-width: 899px), (hover: none) {
+  .panel, .pillar, .skill-card, .activity, .lang, .contact-list li, .card-meta, .btn-ghost,
+  .site-header.scrolled { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .panel, .pillar, .lang, .contact-list li, .card-meta { background: rgba(9, 17, 38, .9); }
+  .skill-card { background: linear-gradient(180deg, rgba(18, 33, 74, .94), rgba(7, 14, 31, .96)); }
+  .activity { background: linear-gradient(160deg, rgba(40, 36, 30, .95), rgba(9, 17, 38, .95) 45%); }
+  .site-header.scrolled { background: rgba(5, 10, 22, .96); }
+  .js .reveal { transform: translate3d(0, calc((1 - var(--p, 0)) * 28px), 0); opacity: calc(.35 + var(--p, 0) * .65); }
+  .ring.r3 { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
