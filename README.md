@@ -1,7 +1,12 @@
 # Ali Berrehail — Personal Portfolio
 
 Static personal portfolio for **Ali Berrehail**, Founder of MARKETFLUX and E-Commerce Marketing Specialist.
-Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies.
+Visual concept: a futuristic "digital Roman empire" — imperial navy and gold, Roman inscription type,
+and a scroll-driven 3D scene (a holographic temple at the end of a colonnade, with a trade-network globe rising above it).
+
+Plain HTML, CSS and JavaScript, no build step. The only library is Three.js (vendored in `assets/vendor/`, MIT licence),
+loaded after the page content so text appears first. The page uses no images: everything is CSS, inline SVG icons or generated 3D geometry.
+Visitors with "reduce motion" enabled get a still scene; browsers without WebGL get a CSS background instead.
 
 ## Structure
 
@@ -10,7 +15,9 @@ index.html                 All page sections (hero, about, skills, experience,
                            registered activities, project, languages, contact)
 404.html                   Not-found page
 assets/css/styles.css      Design tokens, components, responsive layout (mobile-first)
-assets/js/main.js          Mobile menu, active-section nav, scroll reveal, contact form
+assets/js/main.js          Mobile menu, active-section nav, scroll-driven 3D card motion, contact form
+assets/js/scene.js         Three.js scene and scroll-linked camera path
+assets/vendor/             three.module.min.js (r160) + licence
 assets/img/                favicon.svg, apple-touch-icon.png, og-image.png
 robots.txt, sitemap.xml    SEO
 .nojekyll                  Tells GitHub Pages to serve files as-is
@@ -37,9 +44,7 @@ or `npx serve .`
 2. **Site URL.** Replace every `https://example.com/` (in `index.html`, `robots.txt`, `sitemap.xml`)
    with the final address, e.g. `https://blaitechbond.github.io/ali-berrehail-portfolio/` or a custom domain.
    Open Graph previews need this absolute URL.
-3. **Portrait.** Add `assets/img/portrait.jpg` (about 840×1050, under 200 KB, WebP/JPG) and in `index.html`
-   replace the `<div class="portrait-placeholder">…</div>` block with:
-   `<img src="assets/img/portrait.jpg" alt="Portrait of Ali Berrehail" width="420" height="525">`
+3. **Social preview.** `assets/img/og-image.png` is only used by social networks when the link is shared; it is not shown on the page.
 
 ## Deploy
 

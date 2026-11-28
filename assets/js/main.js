@@ -50,19 +50,52 @@
     }, { rootMargin: "-30% 0px -55% 0px", threshold: [0, .01, .25, .5, 1] });
     sections.forEach((s) => spy.observe(s));
 
-    /* ---------- Reveal on scroll ---------- */
-    const reveal = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting) { en.target.classList.add("in"); reveal.unobserve(en.target); }
-      });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: .08 });
-    document.querySelectorAll(".reveal").forEach((el, i) => {
-      el.style.transitionDelay = (i % 4) * 60 + "ms";
-      reveal.observe(el);
-    });
-  } else {
-    document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
   }
+
+  /* ---------- Scroll-driven 3D motion for content ----------
+     Each .reveal gets --p from 0 (below the fold) to 1 (settled). */
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reveals = Array.from(document.querySelectorAll(".reveal"));
+  const progressBar = document.querySelector(".scroll-progress");
+  const emblem = document.querySelector(".emblem");
+  let ticking = false;
+  // Layout positions ignore transforms (offsetTop), so the motion never feeds back into itself.
+  const docTop = (el) => { let y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };
+  let tops = [];
+  const measure = () => { tops = reveals.map((el) => [docTop(el), el.offsetHeight]); };
+  measure();
+
+  const update = () => {
+    ticking = false;
+    const vh = window.innerHeight;
+    const max = document.documentElement.scrollHeight - vh;
+    progressBar.style.setProperty("--sp", (max > 0 ? window.scrollY / max : 0).toFixed(4));
+    if (reduce) return;
+    const sy = window.scrollY;
+    for (let i = 0; i < reveals.length; i++) {
+      const el = reveals[i];
+      const top = tops[i][0] - sy;
+      if (top > vh * 1.3 || top + tops[i][1] < -vh * 0.3) continue;
+      // starts at the bottom edge, settles at 72% of the viewport height
+      const t = Math.min(1, Math.max(0, (vh - top) / (vh * 0.28)));
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.style.setProperty("--p", eased.toFixed(3));
+    }
+    if (emblem) {
+      const r = emblem.getBoundingClientRect();
+      const c = (r.top + r.height / 2 - vh / 2) / vh; // -0.5..0.5 around centre
+      emblem.style.setProperty("--tilt", (c * 50).toFixed(2));
+    }
+  };
+  const onScrollFrame = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  window.addEventListener("scroll", onScrollFrame, { passive: true });
+  window.addEventListener("resize", () => { measure(); onScrollFrame(); });
+  window.addEventListener("load", () => { measure(); update(); });
+  if (document.fonts) document.fonts.ready.then(() => { measure(); update(); });
+  update();
+
+  // Anything reached by in-page navigation should be fully visible.
+  window.addEventListener("hashchange", () => setTimeout(update, 50));
 
   /* ---------- Footer year ---------- */
   const year = document.getElementById("year");
